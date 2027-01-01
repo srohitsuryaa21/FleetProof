@@ -8,11 +8,15 @@ I separated public validation from private compute. A pull request runs on GitHu
 
 ## 2. Tell me about a failed build you fixed.
 
-During local validation the Azure Pipelines entry point referenced pipelines/validate.yml, but the file was missing because its parent directory had not been created. The dashboard worked, so an HTTP smoke test alone would have missed the issue. I reproduced the failure with a test that resolves the local template path. I restored the directory and template, ran the checks again and included that test in both CI definitions. All five Node tests passed.
+The [first GitHub Actions build](https://github.com/srohitsuryaa21/FleetProof/actions/runs/53105053661) passed the application tests on Ubuntu but failed at Terraform validation. The provider installed successfully, yet the Linux package did not match a usable checksum in the read-only lock file prepared on Windows. The same mock plan had passed locally.
 
-**Follow-up: What did the test prove?** It checks file existence for the simple local template syntax used here. It cannot validate Azure server-side expansion. This was a local build validation failure, not a hosted outage. The original Terraform provider initialization also hit a local network restriction. Switching to an authorized environment and reusing the locked provider let the mock plans run without changing infrastructure.
+I ran the following from the project root and checked that Terraform verified both signed packages and kept AzureRM at version 4.81.0.
 
-**Another reproducible failure:** actionlint exited 1 on private/probe.yml because it did not recognize the custom AKS runner name. I matched the label against runnerScaleSetName in the Helm values, declared it in .github/actionlint.yaml and reran the validator against all three workflows. Exit code 0 confirmed that the label passed. I kept label checking enabled so a typo still fails. This validates workflow syntax, not runner availability.
+```sh
+terraform -chdir=infra providers lock -platform=linux_amd64 -platform=windows_amd64
+```
+
+The diff added the Linux package hash and synchronized the version constraint. I kept read-only initialization in CI so future provider updates still require reviewed checksums. The [workflow history](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml) shows how the fix was tested.
 
 ## 3. What Git repository did you move?
 

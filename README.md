@@ -1,5 +1,7 @@
 # FleetProof
 
+[![Build and test](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml/badge.svg)](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml)
+
 **Can three GitHub Actions jobs get a runner each, then give the capacity back?** FleetProof is an AKS runner lab with a browser replay, repeatable checks and a private workflow for testing a fresh cluster.
 
 [Open the runbook](docs/runbook.md) · [Read the evidence](docs/evidence.md) · [Interview notes](docs/interview.md) · [Security boundaries](SECURITY.md)
@@ -90,4 +92,4 @@ The GitHub workflow verifies the image and creates an SBOM. The optional Azure p
 
 ## Scope
 
-The historical run predates this packaged project. The new deployment files have been validated locally. Firebase publication, live monitoring, hosted CI and a new cloud run require configured accounts. This version scales pods on a fixed pool. It does not claim node autoscaling, multi-region failover, signed image enforcement or automatic production rollback.
+The historical run predates this packaged project. The new deployment files have been validated locally. See the badge above for hosted CI. Firebase publication, live monitoring and a new cloud run require configured accounts. This version scales pods on a fixed pool. It does not claim node autoscaling, multi-region failover, signed image enforcement or automatic production rollback.

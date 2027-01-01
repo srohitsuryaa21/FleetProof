@@ -1,5 +1,7 @@
 # FleetProof
 
+**[Open the live demo →](https://srohitsuryaa21.github.io/FleetProof/)** · Press **Replay** to watch the recorded AKS run scale from 0 to 3 runners and back to 0. Expand **Grafana & Prometheus** to see the dashboard snapshot.
+
 [![Build and test](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml/badge.svg)](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml)
 
 **Can three GitHub Actions jobs get a runner each, then give the capacity back?** FleetProof is an AKS runner lab with a browser replay, repeatable checks and a private workflow for testing a fresh cluster.

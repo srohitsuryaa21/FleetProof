@@ -32,6 +32,20 @@ jobs:
           curl --retry 10 --retry-delay 1 --retry-all-errors --max-time 3 -fsS http://127.0.0.1:8080/healthz -o /tmp/health
           grep -qx 'ok' /tmp/health
           curl -fsS http://127.0.0.1:8080/ | grep 'Runner lifecycle'
+      - name: Verify Grafana provisioning and replay telemetry
+        run: |
+          trap 'docker compose down -v' EXIT
+          docker compose up -d
+          api=http://127.0.0.1:3000/api
+          curl --retry 15 --retry-delay 2 --retry-all-errors --max-time 5 -fsS "$api/dashboards/uid/fleetproof-replay" -o /tmp/dashboard.json
+          jq -e '.dashboard.panels | length == 4' /tmp/dashboard.json
+          for attempt in {1..15}; do
+            if curl -fsS --max-time 4 "$api/datasources/proxy/uid/replay/api/v1/query?query=fleetproof_replay_running" | jq -e '.data.result | length == 1'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
       - uses: anchore/sbom-action@v0
         with:
           image: fleetproof:ci

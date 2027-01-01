@@ -27,6 +27,20 @@ Choose **Replay**, drag the timeline, or import a JSON capture. Imported data st
 
 All three jobs succeeded in the original private lab. The 24 seconds start at the first sample, not the GitHub enqueue timestamp. The two worker nodes stayed billable until teardown. This is a small workload experiment, not evidence of production throughput or cost savings.
 
+## Run Grafana locally
+
+![Grafana and Prometheus replay](site/grafana.png)
+
+With Docker Desktop or Docker Engine and Compose, run this in the project root.
+
+```sh
+docker compose up -d
+```
+
+Open [Grafana on localhost](http://127.0.0.1:3000/) and allow a few seconds for the first scrape. Prometheus samples a Python exporter every two seconds. The exporter replays the original 92.4-second capture on a 105-second loop. Graph timestamps are replay time. A complete scale cycle takes about two minutes to appear.
+
+The local dashboard allows anonymous viewing on the loopback interface. Keep it local. Prometheus and the exporter have no published ports. Stop this demo with `docker compose down`. Use the [AKS monitoring runbook](docs/runbook.md) for a live cluster instead.
+
 ## Architecture
 
 ```mermaid

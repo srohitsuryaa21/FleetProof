@@ -188,3 +188,12 @@ footer {
     font-size: 22px;
   }
 }
+#grafana p {
+  font-size: 14px;
+  margin: 14px 0;
+}
+#grafana img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}

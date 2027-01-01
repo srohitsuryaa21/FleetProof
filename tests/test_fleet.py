@@ -28,7 +28,7 @@ class FleetTests(unittest.TestCase):
 
     def test_configs(self):
         self.assertEqual({p.name for p in Path('site').iterdir()},
-                         {'index.html', 'app.js', 'style.css', 'sample.js', 'grafana.png'})
+                         {'index.html', 'app.js', 'style.css', 'sample.js', 'metrics.js', 'monitor.js'})
         dashboard = json.loads(Path('monitoring/dashboard.json').read_text())
         self.assertEqual(len(dashboard['panels']),4)
         for panel in dashboard['panels']:

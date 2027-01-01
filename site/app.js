@@ -86,6 +86,7 @@ else {
   }
   function load(data) {
     rows = validate(data);
+    monitor.load(data === sample ? null : rows);
     stop();
     const { peak, first, idle } = stats(rows);
     $("source").textContent =

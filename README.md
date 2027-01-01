@@ -1,6 +1,6 @@
 # FleetProof
 
-**[Open the live demo →](https://srohitsuryaa21.github.io/FleetProof/)** · Press **Replay** to watch the recorded AKS run scale from 0 to 3 runners and back to 0. Expand **Grafana & Prometheus** to see the dashboard snapshot.
+**[Open the live demo →](https://srohitsuryaa21.github.io/FleetProof/)** · Explore the rolling dashboard or press **Restart cycle** to watch the recorded fleet grow from zero to three runners and return to zero.
 
 [![Build and test](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml/badge.svg)](https://github.com/srohitsuryaa21/FleetProof/actions/workflows/checks.yml)
 
@@ -18,7 +18,9 @@ Open [site/index.html](site/index.html) locally or run the following from the re
 python -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
 
-Choose **Replay**, drag the timeline, or import a JSON capture. Imported data stays in the browser. The chart holds the last observation between samples. Playback is accelerated.
+The browser renders an interactive version of the Grafana panels. It loops two recorded cycles of Prometheus samples from the local replay exporter. These samples were collected every two seconds through the Grafana data source. The original AKS run was observed less frequently. The rolling panel is independent of the accelerated single-run view below. Pause, hover or tap to inspect values, switch between 1, 3 and 5 minutes, or toggle a series. A local JSON import replaces both views until you select **Lab sample**.
+
+Under **Inspect one run**, choose **Replay**, drag the timeline, or import a JSON capture. Imported data stays in the browser. The chart holds the last observation between samples. Playback is accelerated.
 
 | Time from first sample | Pending | Running | What we observed |
 | --- | ---: | ---: | --- |
@@ -31,7 +33,7 @@ All three jobs succeeded in the original private lab. The 24 seconds start at th
 
 ## Run Grafana locally
 
-![Grafana and Prometheus replay](site/grafana.png)
+![Grafana and Prometheus replay](docs/grafana.png)
 
 With Docker Desktop or Docker Engine and Compose, run this in the project root.
 

@@ -81,7 +81,7 @@ Use [trace.kql](../monitoring/trace.kql) in the linked Log Analytics workspace. 
 
 ## 5. Optional release and drift review
 
-GitHub Pages hosts the public replay. Changes to site/ on main trigger the [Pages workflow](../.github/workflows/pages.yml). It runs the tests and stages five public assets. To release manually, run Publish demo from Actions on main. Check the deployment URL, replay and Grafana preview. To roll back, revert the affected site changes through review and verify the new deployment.
+GitHub Pages hosts the public replay. Changes to site/ on main trigger the [Pages workflow](../.github/workflows/pages.yml). It runs the tests and stages six public assets. To release manually, run Publish demo from Actions on main. Check the deployment URL, replay and interactive monitoring controls. To roll back, revert the affected site changes through review and verify the new deployment.
 
 The manual drift workflow is for a separate, remote-state environment only. Do not run it against the local lab unless state has been deliberately migrated. Use Azure Blob backend container tfstate and key fleet.tfstate, a protected drift environment with required reviewers, main-only OIDC federation and a reader identity for Azure resources and state. Define all variables listed in drift.yml and keep OPERATOR_CIDR as an environment secret. No apply step runs. Investigate exit 2 against approved changes before deciding whether to update code or restore configuration. A failed plan is not evidence of drift.
 

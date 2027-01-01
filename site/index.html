@@ -2,7 +2,10 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'"
+  />
   <title>FleetProof · AKS runner replay</title>
   <link rel="stylesheet" href="style.css" />
   <header>
@@ -27,6 +30,47 @@
       namespace: arc-runners.
     </p>
     <p id="error" role="alert"></p>
+    <article id="grafana" aria-labelledby="monitor-title">
+      <div class="line">
+        <div>
+          <small id="mode">AUTO REPLAY</small>
+          <h2 id="monitor-title">Grafana · Runner capacity</h2>
+        </div>
+        <div class="buttons">
+          <select id="window" aria-label="Chart time range">
+            <option value="60">Last minute</option>
+            <option value="180" selected>Last 3 minutes</option>
+            <option value="300">Last 5 minutes</option>
+          </select>
+          <button id="freeze" type="button">Pause</button>
+        </div>
+      </div>
+      <div class="readings">
+        <div>Running<strong id="running">—</strong></div>
+        <div>Pending<strong id="pending">—</strong></div>
+        <div>Total pods<strong id="total">—</strong></div>
+      </div>
+      <div class="line">
+        <h3>Pod count</h3>
+        <div class="buttons">
+          <button id="show-running" aria-pressed="true">Running</button>
+          <button id="show-pending" aria-pressed="true">Pending</button>
+        </div>
+      </div>
+      <div id="timeline">
+        <svg
+          id="history"
+          role="img"
+          aria-label="Rolling replay of running and pending pods"
+        ></svg>
+        <output id="hover" hidden></output>
+      </div>
+      <div class="line">
+        <p id="origin">Recorded Prometheus samples · 2s interval · 105s loop</p>
+        <button id="restart" type="button">Restart cycle</button>
+      </div>
+    </article>
+    <h2 class="inspect">Inspect one run</h2>
     <section id="cards"></section>
     <article>
       <div class="line">
@@ -64,22 +108,13 @@
         <tbody></tbody>
       </table>
     </details>
-    <details id="grafana">
-      <summary>Grafana &amp; Prometheus · dashboard preview</summary>
-      <p>
-        This snapshot shows Prometheus sampling the same recorded run every two
-        seconds. The recording loops every 105 seconds. No live Azure resources
-        or credentials are connected to this page.
-      </p>
-      <a href="grafana.png" target="_blank" rel="noopener">
-        <img src="grafana.png" alt="Grafana dashboard showing recorded running, pending and total pod counts" loading="lazy" />
-      </a>
-    </details>
     <footer>
       Sampled observations · Timing includes polling delay. Idle pods at zero do
       not imply zero node cost.
     </footer>
   </main>
   <script src="sample.js"></script>
+  <script src="metrics.js"></script>
+  <script src="monitor.js"></script>
   <script src="app.js"></script>
 </html>

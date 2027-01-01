@@ -40,6 +40,7 @@ jobs:
           curl --retry 15 --retry-delay 2 --retry-all-errors --max-time 5 -fsS "$api/dashboards/uid/fleetproof-replay" -o /tmp/dashboard.json
           jq -e '.dashboard.panels | length == 4' /tmp/dashboard.json
           for attempt in {1..15}; do
+            echo "Checking Prometheus scrape $attempt/15"
             if curl -fsS --max-time 4 "$api/datasources/proxy/uid/replay/api/v1/query?query=fleetproof_replay_running" | jq -e '.data.result | length == 1'; then
               exit 0
             fi

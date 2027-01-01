@@ -1,0 +1,10 @@
+parameters:
+  - name: python
+    type: string
+    default: python3
+    values: [python3, python]
+steps:
+  - bash: ${{ parameters.python }} -m unittest discover -s tests
+    displayName: Verify fleet lifecycle
+  - bash: node --test tests/*.test.js
+    displayName: Verify dashboard and templates

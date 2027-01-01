@@ -1,0 +1,7 @@
+// Which workflow and source revision produced this observed runner peak?
+AppDependencies
+| where TimeGenerated > ago(7d) and Name == "fleetproof.observe"
+| project TimeGenerated, OperationId, Run=tostring(Properties.pipeline_run_id),
+    Revision=tostring(Properties.commit_sha), Peak=toint(Properties.peak_running),
+    Remaining=toint(Properties.final_pods), Result=tostring(Properties.workflow_result)
+| order by TimeGenerated desc

@@ -1,0 +1,37 @@
+name: FleetProof
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate workflow syntax and custom runner labels
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -config-file .github/actionlint.yaml .github/workflows/*.yml private/probe.yml
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+      - run: |
+          node --test tests/*.test.js
+          python3 -m unittest discover -s tests
+          bash -n scripts/install.sh
+          bash -n scripts/monitor.sh
+          terraform -chdir=infra fmt -check -recursive
+          terraform -chdir=infra init -backend=false -lockfile=readonly
+          terraform -chdir=infra validate
+          terraform -chdir=infra test
+      - run: |
+          docker build --build-arg COMMIT_SHA="$GITHUB_SHA" --build-arg RUN_ID="$GITHUB_RUN_ID" -t fleetproof:ci .
+          docker run -d --name preview -p 127.0.0.1:8080:8080 fleetproof:ci
+          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/ | grep 'Runner lifecycle'
+      - uses: anchore/sbom-action@v0
+        with:
+          image: fleetproof:ci
+          format: spdx-json
+          artifact-name: fleetproof.spdx.json
+          upload-release-assets: false

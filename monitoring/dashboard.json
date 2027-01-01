@@ -1,0 +1,124 @@
+{
+  "title": "FleetProof / Runner capacity",
+  "uid": "fleetproof",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Running runner pods",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"arc-runners\",phase=\"Running\"}) or (0 * max(up{job=~\".*kube-state-metrics.*\"} == 1))",
+          "legendFormat": "Running"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Pending runner pods",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"arc-runners\",phase=\"Pending\"}) or (0 * max(up{job=~\".*kube-state-metrics.*\"} == 1))",
+          "legendFormat": "Pending"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Failed runner pods",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"arc-runners\",phase=\"Failed\"}) or (0 * max(up{job=~\".*kube-state-metrics.*\"} == 1))",
+          "legendFormat": "Failed"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Succeeded runner pods",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"arc-runners\",phase=\"Succeeded\"}) or (0 * max(up{job=~\".*kube-state-metrics.*\"} == 1))",
+          "legendFormat": "Succeeded"
+        }
+      ]
+    }
+  ]
+}

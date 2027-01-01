@@ -1,0 +1,45 @@
+name: Optional drift review
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  drift:
+    if: github.ref == 'refs/heads/main'
+    environment: drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: 'true'
+      ARM_USE_AZUREAD: 'true'
+      TF_VAR_operator_cidr: ${{ secrets.OPERATOR_CIDR }}
+      TF_VAR_cost_center: ${{ vars.COST_CENTER }}
+      TF_VAR_prefix: ${{ vars.PREFIX }}
+      TF_VAR_region: ${{ vars.REGION }}
+      STATE_ACCOUNT: ${{ vars.STATE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+          terraform_wrapper: false
+      - working-directory: infra
+        shell: bash
+        run: |
+          set -eu
+          : "${STATE_ACCOUNT:?Set remote storage account}"
+          printf 'terraform {\n  backend "azurerm" {}\n}\n' > backend.tf
+          terraform init -lockfile=readonly -backend-config="storage_account_name=$STATE_ACCOUNT" -backend-config=container_name=tfstate -backend-config=key=fleet.tfstate
+          terraform state list | grep -q 'module.fleet.azurerm_kubernetes_cluster.lab' || exit 1
+          rc=0
+          terraform plan -input=false -lock=false -detailed-exitcode -no-color > "$RUNNER_TEMP/plan" || rc=$?
+          case "$rc" in
+            0) echo "No changes" ;;
+            2) echo "::error::Review proposed changes privately with the platform owner"; exit 2 ;;
+            *) echo "::error::Plan failed"; exit 1 ;;
+          esac

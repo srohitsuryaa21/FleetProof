@@ -1,0 +1,23 @@
+# Optional second CI consumer. Configure a Microsoft-hosted pool in Azure DevOps.
+trigger:
+  branches:
+    include: [main]
+pool:
+  vmImage: ubuntu-latest
+stages:
+  - stage: Validate
+    jobs:
+      - job: Test
+        steps:
+          - template: pipelines/validate.yml
+            parameters:
+              python: python3
+  - stage: Package
+    dependsOn: Validate
+    condition: succeeded()
+    jobs:
+      - job: Preview
+        steps:
+          - bash: docker build --build-arg COMMIT_SHA=$(Build.SourceVersion) --build-arg RUN_ID=$(Build.BuildId) -t fleetproof:$(Build.BuildId) .
+          - publish: site
+            artifact: firebase-preview

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FleetProof · AKS runner replay</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap">
+      <strong><i>///</i> FleetProof</strong
+      ><span>AKS &nbsp; / &nbsp; GitHub Actions</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="line">
+      <div>
+        <small id="source">RECORDED LAB RUN</small>
+        <h1>Runner lifecycle</h1>
+      </div>
+      <div class="buttons">
+        <button id="reset">Lab sample</button>
+        <label>Import JSON<input type="file" accept=".json" id="file" /></label>
+      </div>
+    </div>
+    <p id="description">
+      Three parallel jobs, each holding a runner for 60 seconds. Dedicated
+      namespace: arc-runners.
+    </p>
+    <p id="error" role="alert"></p>
+    <section id="cards"></section>
+    <article>
+      <div class="line">
+        <h2>Pod activity</h2>
+        <div class="legend"><b>●</b> Running &nbsp; <em>●</em> Pending</div>
+      </div>
+      <svg
+        id="plot"
+        viewBox="0 0 960 228"
+        role="img"
+        aria-label="Observed pod counts over elapsed seconds"
+      ></svg>
+      <div class="controls">
+        <button id="play">Replay</button
+        ><input
+          type="range"
+          min="0"
+          id="cursor"
+          aria-label="Observation"
+        /><output id="time"></output>
+      </div>
+      <p id="status" aria-live="polite"></p>
+    </article>
+    <details>
+      <summary>Inspect samples</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Seconds</th>
+            <th>Pending</th>
+            <th>Running</th>
+            <th>Total pods</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <footer>
+      Sampled observations · Timing includes polling delay. Idle pods at zero do
+      not imply zero node cost.
+    </footer>
+  </main>
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</html>

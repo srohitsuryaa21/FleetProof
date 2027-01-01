@@ -1,0 +1,1 @@
+{"hosting":{"public":"site","ignore":["**/.*","**/node_modules/**"],"headers":[{"source":"**","headers":[{"key":"Content-Security-Policy","value":"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]}}

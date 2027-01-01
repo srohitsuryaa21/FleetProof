@@ -1,0 +1,21 @@
+grafana:
+  enabled: true
+  service:
+    type: ClusterIP
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 10s
+    evaluationInterval: 10s
+alertmanager:
+  enabled: false
+kubeStateMetrics:
+  enabled: true
+kube-state-metrics:
+  prometheus:
+    monitor:
+      interval: 10s

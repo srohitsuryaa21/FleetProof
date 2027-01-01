@@ -1,0 +1,18 @@
+name: ARC scaling test
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    strategy:
+      matrix:
+        worker: [1, 2, 3]
+    runs-on: aks-autoscaler-fleet
+    timeout-minutes: 5
+    steps:
+      - name: Hold each runner for one minute
+        run: |
+          echo "Worker ${{ matrix.worker }} on $RUNNER_NAME"
+          date -u
+          sleep 60
+          date -u

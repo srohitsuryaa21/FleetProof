@@ -1,0 +1,20 @@
+githubConfigSecret: arc-github
+runnerScaleSetName: aks-autoscaler-fleet
+minRunners: 0
+maxRunners: 10
+template:
+  spec:
+    automountServiceAccountToken: false
+    containers:
+      - name: runner
+        image: ghcr.io/actions/actions-runner:latest
+        command: ["/home/runner/run.sh"]
+        resources:
+          requests: {cpu: 250m, memory: 384Mi}
+          limits: {cpu: "1", memory: 1Gi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault

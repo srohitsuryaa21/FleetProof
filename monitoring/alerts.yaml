@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fleetproof
+  namespace: monitoring
+  labels:
+    release: monitor
+spec:
+  groups:
+    - name: runners
+      rules:
+        - alert: RunnerPending
+          expr: kube_pod_status_phase{namespace="arc-runners",phase="Pending"} == 1
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "A runner has been pending for two minutes. Check quota, images and scheduling."
+        - alert: RunnerTelemetryMissing
+          expr: absent(up{job=~".*kube-state-metrics.*"} == 1)
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Check the kube-state-metrics scrape target before trusting zero counts."

@@ -81,15 +81,7 @@ Use [trace.kql](../monitoring/trace.kql) in the linked Log Analytics workspace. 
 
 ## 5. Optional release and drift review
 
-Firebase Hosting is independent of Azure. Use a dedicated test project, inspect site/ first and sign in with the Firebase CLI. Preview locally with the emulator. Only publish when you intend to change the selected Hosting site.
-
-```bash
-firebase emulators:start --only hosting --project YOUR_PROJECT_ID
-# Separate manual release
-firebase deploy --only hosting --project YOUR_PROJECT_ID
-```
-
-If a release breaks the replay, restore the last working Hosting version in the Firebase console, then test replay and import. The Docker image is a local alternative. It does not publish to Firebase.
+GitHub Pages hosts the public replay. Changes to site/ on main trigger the [Pages workflow](../.github/workflows/pages.yml). It runs the tests and stages five public assets. To release manually, run Publish demo from Actions on main. Check the deployment URL, replay and Grafana preview. To roll back, revert the affected site changes through review and verify the new deployment.
 
 The manual drift workflow is for a separate, remote-state environment only. Do not run it against the local lab unless state has been deliberately migrated. Use Azure Blob backend container tfstate and key fleet.tfstate, a protected drift environment with required reviewers, main-only OIDC federation and a reader identity for Azure resources and state. Define all variables listed in drift.yml and keep OPERATOR_CIDR as an environment secret. No apply step runs. Investigate exit 2 against approved changes before deciding whether to update code or restore configuration. A failed plan is not evidence of drift.
 
@@ -109,6 +101,6 @@ terraform -chdir=infra apply remove.tfplan
 terraform -chdir=infra state list
 ```
 
-Verify group removal in Azure, remove the lab GitHub App installation and revoke its private key when no longer needed. Firebase and any pre-existing monitoring workspace are separate resources. Review them separately.
+Verify group removal in Azure, remove the lab GitHub App installation and revoke its private key when no longer needed. GitHub Pages and any pre-existing monitoring workspace are separate resources. Review them separately.
 
-References: [GitHub scale sets](https://docs.github.com/en/actions/how-tos/manage-runners/use-actions-runner-controller/deploy-runner-scale-sets), [Prometheus Helm charts](https://prometheus-community.github.io/helm-charts/), [Firebase Hosting](https://firebase.google.com/docs/hosting/quickstart).
+References: [GitHub scale sets](https://docs.github.com/en/actions/how-tos/manage-runners/use-actions-runner-controller/deploy-runner-scale-sets), [Prometheus Helm charts](https://prometheus-community.github.io/helm-charts/), [GitHub Pages](https://docs.github.com/en/pages).

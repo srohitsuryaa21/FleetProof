@@ -1,0 +1,40 @@
+name: Publish demo
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fleetproof-pages
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the replay and stage public assets
+        run: |
+          node --test tests/*.test.js
+          python3 -m unittest discover -s tests
+          mkdir public
+          cp site/{index.html,style.css,app.js,sample.js,grafana.png} public/
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: public
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5.0.1

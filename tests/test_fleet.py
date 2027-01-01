@@ -27,7 +27,8 @@ class FleetTests(unittest.TestCase):
         self.assertEqual(check([[0,0,0,0],[10,0,3,3],[15,0,0,0]],deadline=9)[0],1)
 
     def test_configs(self):
-        self.assertEqual(json.loads(Path('firebase.json').read_text())['hosting']['public'], 'site')
+        self.assertEqual({p.name for p in Path('site').iterdir()},
+                         {'index.html', 'app.js', 'style.css', 'sample.js', 'grafana.png'})
         dashboard = json.loads(Path('monitoring/dashboard.json').read_text())
         self.assertEqual(len(dashboard['panels']),4)
         for panel in dashboard['panels']:

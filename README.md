@@ -57,11 +57,11 @@ flowchart LR
   R -->|kubectl| S["Python sampler"]
   S --> J["Relative time + counts"]
   J -->|local import| B["Browser replay"]
-  F["Firebase Hosting<br/>static demo"] --> B
+  F["GitHub Pages<br/>static demo"] --> B
   S -. optional observer .-> A["Application Insights / KQL"]
 ```
 
-Firebase serves the dashboard and one reviewed historical sample. It has no connection to Kubernetes. Grafana reads live telemetry inside the cluster. A new capture enters the browser only when the operator chooses it. The optional observer queries GitHub metadata and exports one run span.
+GitHub Pages serves the dashboard and one reviewed historical sample. It has no connection to Kubernetes. Grafana reads live telemetry inside the cluster. A new capture enters the browser only when the operator chooses it. The optional observer queries GitHub metadata and exports one run span.
 
 ## Delivery and controls
 
@@ -71,7 +71,7 @@ flowchart TD
   V --> I["Terraform mock plan<br/>API and tagging rules"]
   I --> D["Docker smoke test + SPDX SBOM"]
   D --> H["Reviewed release candidate"]
-  H -->|manual deploy| F["Firebase Hosting"]
+  H -->|on site changes| F["GitHub Pages"]
   H -->|copy approved probe only| W["Private workflow dispatch"]
   W --> E["Capture counts + verify jobs"]
   E --> Q{"Three running in time<br/>and zero at end?"}
@@ -106,4 +106,4 @@ The GitHub workflow verifies the image and creates an SBOM. The optional Azure p
 
 ## Scope
 
-The historical run predates this packaged project. The new deployment files have been validated locally. See the badge above for hosted CI. Firebase publication, live monitoring and a new cloud run require configured accounts. This version scales pods on a fixed pool. It does not claim node autoscaling, multi-region failover, signed image enforcement or automatic production rollback.
+The historical run predates this packaged project. The new deployment files have been validated locally. See the badge above for hosted CI. Live monitoring and a new cloud run require configured accounts. This version scales pods on a fixed pool. It does not claim node autoscaling, multi-region failover, signed image enforcement or automatic production rollback.

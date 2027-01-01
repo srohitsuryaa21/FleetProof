@@ -7,13 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Validate workflow syntax and custom runner labels
         run: |
           docker run --rm --network none -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.7 -config-file .github/actionlint.yaml .github/workflows/*.yml private/probe.yml
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: 1.11.4
       - run: |
@@ -28,7 +28,10 @@ jobs:
       - run: |
           docker build --build-arg COMMIT_SHA="$GITHUB_SHA" --build-arg RUN_ID="$GITHUB_RUN_ID" -t fleetproof:ci .
           docker run -d --name preview -p 127.0.0.1:8080:8080 fleetproof:ci
-          curl -fsS --retry 5 --retry-connrefused http://localhost:8080/ | grep 'Runner lifecycle'
+          trap 'docker logs preview; docker rm -f preview' EXIT
+          curl --retry 10 --retry-delay 1 --retry-all-errors --max-time 3 -fsS http://127.0.0.1:8080/healthz -o /tmp/health
+          grep -qx 'ok' /tmp/health
+          curl -fsS http://127.0.0.1:8080/ | grep 'Runner lifecycle'
       - uses: anchore/sbom-action@v0
         with:
           image: fleetproof:ci
